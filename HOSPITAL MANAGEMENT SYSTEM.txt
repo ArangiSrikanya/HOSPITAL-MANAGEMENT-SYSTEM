@@ -1,0 +1,129 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+#define MAX 100
+
+struct Student {
+    int roll;
+    char name[50];
+    float marks;
+};
+
+void read_string(char *buf, int size) {
+    if (fgets(buf, size, stdin) != NULL) {
+        size_t len = strlen(buf);
+        if (len > 0 && buf[len-1] == '\n') buf[len-1] = '\0';
+    }
+}
+
+int main() {
+    struct Student s[MAX];
+    int n = 0;
+    int choice;
+
+    while (1) {
+        printf("\n--- Student Management System ---\n");
+        printf("1. Add Student\n");
+        printf("2. Display Students\n");
+        printf("3. Search Student by Roll No\n");
+        printf("4. Exit\n");
+        printf("Enter your choice: ");
+
+        if (scanf("%d", &choice) != 1) {
+            /* clear invalid input */
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF) {}
+            printf("Invalid input — please enter a number (1-4).\n");
+            continue;
+        }
+
+        /* clear newline left by scanf */
+        getchar();
+
+        switch (choice) {
+            case 1:
+                if (n >= MAX) {
+                    printf("Storage full. Cannot add more students.\n");
+                    break;
+                }
+
+                printf("Enter Roll No: ");
+                if (scanf("%d", &s[n].roll) != 1) {
+                    int c;
+                    while ((c = getchar()) != '\n' && c != EOF) {}
+                    printf("Invalid roll number. Aborting add.\n");
+                    break;
+                }
+                getchar(); /* consume newline */
+
+                printf("Enter Name: ");
+                read_string(s[n].name, sizeof(s[n].name));
+
+                printf("Enter Marks: ");
+                if (scanf("%f", &s[n].marks) != 1) {
+                    int c;
+                    while ((c = getchar()) != '\n' && c != EOF) {}
+                    printf("Invalid marks. Aborting add.\n");
+                    break;
+                }
+                getchar(); /* consume newline */
+
+                n++;
+                printf("Student Added Successfully!\n");
+                break;
+
+            case 2:
+                if (n == 0) {
+                    printf("\nNo students to display.\n");
+                } else {
+                    printf("\n--- Student List ---\n");
+                    for (int i = 0; i < n; i++) {
+                        printf("Roll: %d | Name: %s | Marks: %.2f\n",
+                               s[i].roll, s[i].name, s[i].marks);
+                    }
+                }
+                break;
+
+            case 3: {
+                if (n == 0) {
+                    printf("No records available to search.\n");
+                    break;
+                }
+                int r;
+                printf("Enter Roll No to Search: ");
+                if (scanf("%d", &r) != 1) {
+                    int c;
+                    while ((c = getchar()) != '\n' && c != EOF) {}
+                    printf("Invalid roll number.\n");
+                    break;
+                }
+                getchar(); /* consume newline */
+
+                int found = 0;
+                for (int i = 0; i < n; i++) {
+                    if (s[i].roll == r) {
+                        printf("Student Found!\n");
+                        printf("Roll: %d | Name: %s | Marks: %.2f\n",
+                               s[i].roll, s[i].name, s[i].marks);
+                        found = 1;
+                        break;
+                    }
+                }
+                if (!found) {
+                    printf("Student Not Found!\n");
+                }
+                break;
+            }
+
+            case 4:
+                printf("Exiting...\n");
+                return 0;
+
+            default:
+                printf("Invalid choice! Try again.\n");
+        }
+    }
+
+    return 0;
+}
